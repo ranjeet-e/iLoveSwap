@@ -12,16 +12,13 @@ import {
   ListOrdered,
   Image as ImageIcon,
   Plus,
-  Table as TableIcon,
   Undo,
   Redo,
   Save,
-  FileText,
   Eye,
   Trash2,
-  Maximize2,
-  Minimize2,
   Check,
+  ChevronDown,
 } from 'lucide-react';
 import {
   convertHtmlToDocxBytes,
@@ -34,22 +31,20 @@ export default function WordDocumentEditor({
   fileName,
   onSwitchToPdf,
   onDocxUpdated,
-  isExporting,
 }) {
   const editorRef = useRef(null);
   const fileInputRef = useRef(null);
   const replaceImgInputRef = useRef(null);
 
-  const [htmlContent, setHtmlContent] = useState('');
   const [selectedImg, setSelectedImg] = useState(null);
   const [isSaved, setIsSaved] = useState(true);
-  const [lastSavedTime, setLastSavedTime] = useState('All changes in sync');
+  const [lastSavedTime, setLastSavedTime] = useState('Synced');
+  const [showSectionMenu, setShowSectionMenu] = useState(false);
 
   // Initialize HTML content from sections
   useEffect(() => {
     if (sections) {
       const initialHtml = convertSectionsToHtml(sections);
-      setHtmlContent(initialHtml);
       if (editorRef.current) {
         editorRef.current.innerHTML = initialHtml;
       }
@@ -72,9 +67,15 @@ export default function WordDocumentEditor({
           });
         }
         setIsSaved(true);
-        setLastSavedTime(`Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+        setLastSavedTime(
+          `Synced ${new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}`
+        );
       } catch (err) {
         console.error('Auto-sync error:', err);
+        setIsSaved(true);
       }
     },
     [fileName, onDocxUpdated]
@@ -85,7 +86,6 @@ export default function WordDocumentEditor({
   const handleEditorInput = () => {
     if (!editorRef.current) return;
     const currentHtml = editorRef.current.innerHTML;
-    setHtmlContent(currentHtml);
     setIsSaved(false);
 
     if (debounceTimerRef.current) {
@@ -93,7 +93,7 @@ export default function WordDocumentEditor({
     }
     debounceTimerRef.current = setTimeout(() => {
       syncDocument(currentHtml);
-    }, 800);
+    }, 700);
   };
 
   // Text formatting execution
@@ -116,12 +116,11 @@ export default function WordDocumentEditor({
       if (!dataUrl || !editorRef.current) return;
 
       const imgWrapper = document.createElement('div');
-      imgWrapper.className = 'doc-image-block text-center my-4 group relative inline-block max-w-full';
+      imgWrapper.className = 'doc-image-block text-center my-4 relative inline-block max-w-full';
       imgWrapper.innerHTML = `
-        <img src="${dataUrl}" alt="Inserted Image" class="mx-auto rounded border border-gray-300 max-h-72 object-contain shadow-sm cursor-pointer" />
+        <img src="${dataUrl}" alt="Inserted Image" class="mx-auto rounded border border-black/10 max-h-72 object-contain cursor-pointer" />
       `;
 
-      // Insert at selection or append to bottom
       const selection = window.getSelection();
       if (selection && selection.rangeCount > 0 && editorRef.current.contains(selection.anchorNode)) {
         const range = selection.getRangeAt(0);
@@ -170,50 +169,51 @@ export default function WordDocumentEditor({
     handleEditorInput();
   };
 
-  // Insert a new structured section (Aim, Objectives, Discussion, Conclusion)
+  // Insert a new structured section
   const handleInsertSection = (sectionType) => {
+    setShowSectionMenu(false);
     if (!editorRef.current) return;
     const secDiv = document.createElement('div');
     secDiv.className = 'my-4';
 
     if (sectionType === 'aim') {
       secDiv.innerHTML = `
-        <h3 class="text-base font-bold text-gray-900 mt-4 mb-1">Aim:</h3>
-        <p class="text-sm text-gray-800 my-1 leading-relaxed">Enter aim description here...</p>
+        <h3 class="text-base font-semibold text-[#171717] mt-4 mb-1">Aim:</h3>
+        <p class="text-sm text-[#3f3f46] my-1 leading-relaxed">Enter aim description here.</p>
       `;
     } else if (sectionType === 'objectives') {
       secDiv.innerHTML = `
-        <h3 class="text-base font-bold text-gray-900 mt-4 mb-1">Objectives:</h3>
-        <ul class="list-disc ml-5 text-sm text-gray-800 space-y-1 my-1">
+        <h3 class="text-base font-semibold text-[#171717] mt-4 mb-1">Objectives:</h3>
+        <ul class="list-disc ml-5 text-sm text-[#3f3f46] space-y-1 my-1">
           <li>Objective 1</li>
           <li>Objective 2</li>
         </ul>
       `;
     } else if (sectionType === 'table') {
       secDiv.innerHTML = `
-        <table class="w-full border border-gray-300 my-3 text-sm">
+        <table class="w-full border border-black/15 my-3 text-sm">
           <thead>
-            <tr class="bg-gray-100 border-b border-gray-300">
-              <th class="px-3 py-1.5 text-left font-bold text-gray-800 border-r border-gray-300">Item / Parameter</th>
-              <th class="px-3 py-1.5 text-left font-bold text-gray-800">Value / Specification</th>
+            <tr class="bg-[#fafafa] border-b border-black/15">
+              <th class="px-3 py-2 text-left font-medium text-[#171717] border-r border-black/15">Parameter</th>
+              <th class="px-3 py-2 text-left font-medium text-[#171717]">Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-gray-200">
-              <td class="px-3 py-1.5 border-r border-gray-200 font-medium text-gray-700">Name / Identifier</td>
-              <td class="px-3 py-1.5 text-gray-900">Value here</td>
+            <tr class="border-b border-black/10">
+              <td class="px-3 py-2 border-r border-black/10 font-medium text-[#525252]">Identifier</td>
+              <td class="px-3 py-2 text-[#171717]">Value</td>
             </tr>
-            <tr class="border-b border-gray-200">
-              <td class="px-3 py-1.5 border-r border-gray-200 font-medium text-gray-700">Code / Status</td>
-              <td class="px-3 py-1.5 text-gray-900">Active</td>
+            <tr class="border-b border-black/10">
+              <td class="px-3 py-2 border-r border-black/10 font-medium text-[#525252]">Status</td>
+              <td class="px-3 py-2 text-[#171717]">Active</td>
             </tr>
           </tbody>
         </table>
       `;
     } else if (sectionType === 'conclusion') {
       secDiv.innerHTML = `
-        <h3 class="text-base font-bold text-gray-900 mt-5 mb-1">Conclusion:</h3>
-        <p class="text-sm text-gray-800 my-1 leading-relaxed">In this experiment/document, the core objectives were successfully achieved.</p>
+        <h3 class="text-base font-semibold text-[#171717] mt-5 mb-1">Conclusion:</h3>
+        <p class="text-sm text-[#3f3f46] my-1 leading-relaxed">Summary of findings and final remarks.</p>
       `;
     }
 
@@ -221,7 +221,7 @@ export default function WordDocumentEditor({
     handleEditorInput();
   };
 
-  // Click on image inside editor to select and show float toolbar
+  // Click on image inside editor to select and show floating controls
   const handleEditorClick = (e) => {
     if (e.target.tagName?.toLowerCase() === 'img') {
       setSelectedImg(e.target);
@@ -230,39 +230,36 @@ export default function WordDocumentEditor({
     }
   };
 
+  const iconBtnClass =
+    'w-8 h-8 inline-flex items-center justify-center rounded-lg text-[#525252] hover:text-[#171717] hover:bg-[#f4f4f5] active:scale-[0.97] transition-[background-color,color,transform] duration-150 ease-craft cursor-pointer';
+
   return (
-    <div className="bg-gray-100 rounded-lg border border-gray-300 flex flex-col min-h-[840px] shadow-sm">
-      {/* 1. Top Microsoft Word Ribbon Toolbar */}
-      <div className="bg-white border-b border-gray-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-16 z-30 shadow-xs">
-        {/* Left Toolbar: Styling & Formats */}
-        <div className="flex items-center flex-wrap gap-1.5 text-xs text-gray-700">
-          {/* Mode Badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-50 text-red-700 font-semibold rounded border border-red-200 mr-1">
-            <FileText className="w-3.5 h-3.5 text-red-600" />
-            <span>Word Mode (.docx)</span>
+    <div className="bg-dot-grid rounded-2xl border border-black/[0.08] flex flex-col min-h-[820px] overflow-hidden">
+      {/* 1. Precision Word Ribbon Toolbar */}
+      <div className="bg-white/95 backdrop-blur-xs border-b border-black/[0.08] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-16 z-30">
+        {/* Left Formatting Groups */}
+        <div className="flex items-center flex-wrap gap-1 text-xs text-[#525252]">
+          {/* Undo / Redo */}
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => executeCommand('undo')}
+              className={iconBtnClass}
+              title="Undo"
+            >
+              <Undo className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('redo')}
+              className={iconBtnClass}
+              title="Redo"
+            >
+              <Redo className="w-4 h-4" strokeWidth={1.5} />
+            </button>
           </div>
 
-          <div className="h-4 w-px bg-gray-300 mx-1" />
-
-          {/* Undo / Redo */}
-          <button
-            type="button"
-            onClick={() => executeCommand('undo')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-600 cursor-pointer"
-            title="Undo (Ctrl+Z)"
-          >
-            <Undo className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('redo')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-600 cursor-pointer"
-            title="Redo (Ctrl+Y)"
-          >
-            <Redo className="w-3.5 h-3.5" />
-          </button>
-
-          <div className="h-4 w-px bg-gray-300 mx-1" />
+          <div className="h-4 w-px bg-black/[0.08] mx-1" />
 
           {/* Heading Selector */}
           <select
@@ -274,117 +271,123 @@ export default function WordDocumentEditor({
               else if (val === 'h3') executeCommand('formatBlock', '<h3>');
               else if (val === 'pre') executeCommand('formatBlock', '<pre>');
             }}
-            className="border border-gray-300 rounded px-2 py-1 text-xs bg-white text-gray-700 focus:outline-none"
+            className="h-8 border border-black/[0.08] rounded-lg px-2.5 text-xs font-medium bg-white text-[#171717] hover:border-black/[0.16] focus:outline-none focus:border-[#dc2626] cursor-pointer transition-colors"
           >
-            <option value="p">Normal Text</option>
-            <option value="h1">Document Title (H1)</option>
-            <option value="h2">Section Header (H2)</option>
+            <option value="p">Normal text</option>
+            <option value="h1">Title (H1)</option>
+            <option value="h2">Heading (H2)</option>
             <option value="h3">Subheading (H3)</option>
-            <option value="pre">Code Block</option>
+            <option value="pre">Code block</option>
           </select>
 
-          <div className="h-4 w-px bg-gray-300 mx-1" />
+          <div className="h-4 w-px bg-black/[0.08] mx-1" />
 
           {/* Bold, Italic, Underline, Strikethrough */}
-          <button
-            type="button"
-            onClick={() => executeCommand('bold')}
-            className="p-1.5 hover:bg-gray-100 rounded font-bold text-gray-700 cursor-pointer"
-            title="Bold (Ctrl+B)"
-          >
-            <Bold className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('italic')}
-            className="p-1.5 hover:bg-gray-100 rounded italic text-gray-700 cursor-pointer"
-            title="Italic (Ctrl+I)"
-          >
-            <Italic className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('underline')}
-            className="p-1.5 hover:bg-gray-100 rounded underline text-gray-700 cursor-pointer"
-            title="Underline (Ctrl+U)"
-          >
-            <Underline className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('strikeThrough')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Strikethrough"
-          >
-            <Strikethrough className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => executeCommand('bold')}
+              className={iconBtnClass}
+              title="Bold"
+            >
+              <Bold className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('italic')}
+              className={iconBtnClass}
+              title="Italic"
+            >
+              <Italic className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('underline')}
+              className={iconBtnClass}
+              title="Underline"
+            >
+              <Underline className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('strikeThrough')}
+              className={iconBtnClass}
+              title="Strikethrough"
+            >
+              <Strikethrough className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+          </div>
 
-          <div className="h-4 w-px bg-gray-300 mx-1" />
+          <div className="h-4 w-px bg-black/[0.08] mx-1" />
 
           {/* Alignments */}
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyLeft')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Align Left"
-          >
-            <AlignLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyCenter')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Align Center"
-          >
-            <AlignCenter className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyRight')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Align Right"
-          >
-            <AlignRight className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('justifyFull')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Justify"
-          >
-            <AlignJustify className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => executeCommand('justifyLeft')}
+              className={iconBtnClass}
+              title="Align left"
+            >
+              <AlignLeft className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('justifyCenter')}
+              className={iconBtnClass}
+              title="Align center"
+            >
+              <AlignCenter className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('justifyRight')}
+              className={iconBtnClass}
+              title="Align right"
+            >
+              <AlignRight className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('justifyFull')}
+              className={iconBtnClass}
+              title="Justify"
+            >
+              <AlignJustify className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+          </div>
 
-          <div className="h-4 w-px bg-gray-300 mx-1" />
+          <div className="h-4 w-px bg-black/[0.08] mx-1" />
 
-          {/* Bullet / Numbered lists */}
-          <button
-            type="button"
-            onClick={() => executeCommand('insertUnorderedList')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Bullet List"
-          >
-            <List className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => executeCommand('insertOrderedList')}
-            className="p-1.5 hover:bg-gray-100 rounded text-gray-700 cursor-pointer"
-            title="Numbered List"
-          >
-            <ListOrdered className="w-3.5 h-3.5" />
-          </button>
+          {/* Lists */}
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => executeCommand('insertUnorderedList')}
+              className={iconBtnClass}
+              title="Bullet list"
+            >
+              <List className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => executeCommand('insertOrderedList')}
+              className={iconBtnClass}
+              title="Numbered list"
+            >
+              <ListOrdered className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+          </div>
 
-          <div className="h-4 w-px bg-gray-300 mx-1" />
+          <div className="h-4 w-px bg-black/[0.08] mx-1" />
 
-          {/* Insert Image Button */}
+          {/* Insert Image */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1 px-2 py-1 bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded text-gray-700 cursor-pointer"
-            title="Upload and insert an image from your device"
+            className="h-8 inline-flex items-center gap-1.5 px-2.5 bg-white hover:bg-[#f4f4f5] border border-black/[0.08] rounded-lg text-xs font-medium text-[#171717] transition-colors cursor-pointer"
+            title="Insert image from device"
           >
-            <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+            <ImageIcon className="w-4 h-4 text-[#525252]" strokeWidth={1.5} />
             <span>Image</span>
           </button>
           <input
@@ -395,124 +398,120 @@ export default function WordDocumentEditor({
             className="hidden"
           />
 
-          {/* Insert Section Dropdown */}
-          <div className="relative group inline-block">
+          {/* Insert Section Menu */}
+          <div className="relative">
             <button
               type="button"
-              className="flex items-center gap-1 px-2 py-1 bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded text-gray-700 cursor-pointer"
+              onClick={() => setShowSectionMenu((v) => !v)}
+              className="h-8 inline-flex items-center gap-1.5 px-2.5 bg-white hover:bg-[#f4f4f5] border border-black/[0.08] rounded-lg text-xs font-medium text-[#171717] transition-colors cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-emerald-600" />
+              <Plus className="w-4 h-4 text-[#525252]" strokeWidth={1.5} />
               <span>Section</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#737373]" strokeWidth={1.5} />
             </button>
-            <div className="hidden group-hover:block absolute left-0 top-full mt-1 w-36 bg-white border border-gray-200 rounded shadow-lg py-1 z-50">
-              <button
-                type="button"
-                onClick={() => handleInsertSection('aim')}
-                className="w-full text-left px-3 py-1 hover:bg-gray-100 text-gray-800 text-xs"
-              >
-                + Aim
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInsertSection('objectives')}
-                className="w-full text-left px-3 py-1 hover:bg-gray-100 text-gray-800 text-xs"
-              >
-                + Objectives
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInsertSection('table')}
-                className="w-full text-left px-3 py-1 hover:bg-gray-100 text-gray-800 text-xs"
-              >
-                + Metadata Table
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInsertSection('conclusion')}
-                className="w-full text-left px-3 py-1 hover:bg-gray-100 text-gray-800 text-xs"
-              >
-                + Conclusion
-              </button>
-            </div>
+            {showSectionMenu && (
+              <div className="absolute left-0 top-full mt-1.5 w-44 bg-white border border-black/[0.08] rounded-xl shadow-popover py-1.5 z-50">
+                <button
+                  type="button"
+                  onClick={() => handleInsertSection('aim')}
+                  className="w-full text-left px-3 py-1.5 hover:bg-[#f4f4f5] text-[#171717] text-xs font-medium cursor-pointer"
+                >
+                  Aim section
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertSection('objectives')}
+                  className="w-full text-left px-3 py-1.5 hover:bg-[#f4f4f5] text-[#171717] text-xs font-medium cursor-pointer"
+                >
+                  Objectives list
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertSection('table')}
+                  className="w-full text-left px-3 py-1.5 hover:bg-[#f4f4f5] text-[#171717] text-xs font-medium cursor-pointer"
+                >
+                  Metadata table
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleInsertSection('conclusion')}
+                  className="w-full text-left px-3 py-1.5 hover:bg-[#f4f4f5] text-[#171717] text-xs font-medium cursor-pointer"
+                >
+                  Conclusion section
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Toolbar: Sync Status & Switch View */}
+        {/* Right Toolbar: Sync Status & Actions */}
         <div className="flex items-center gap-2 text-xs">
-          <div className="flex items-center gap-1.5 text-gray-500 font-medium">
-            {isSaved ? (
-              <span className="flex items-center gap-1 text-emerald-600">
-                <Check className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{lastSavedTime}</span>
-              </span>
-            ) : (
-              <span className="text-amber-600 animate-pulse">Syncing...</span>
-            )}
+          <div className="inline-flex items-center gap-1.5 px-2 text-[#737373] font-mono text-[11px] tabular-nums">
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isSaved ? 'bg-[#16a34a]' : 'bg-[#dc2626]'
+              }`}
+            />
+            <span className="hidden sm:inline">
+              {isSaved ? lastSavedTime : 'Syncing...'}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={() => syncDocument(editorRef.current?.innerHTML || '')}
-            className="flex items-center gap-1 px-2.5 py-1 bg-gray-900 hover:bg-black text-white rounded font-medium cursor-pointer transition-colors"
-            title="Save changes to DOCX & PDF"
+            className="h-8 inline-flex items-center gap-1.5 px-3 bg-[#171717] hover:bg-black active:scale-[0.98] text-white rounded-lg font-medium cursor-pointer transition-[background-color,transform] duration-150 ease-craft"
+            title="Save changes to DOCX and PDF"
           >
-            <Save className="w-3.5 h-3.5" />
+            <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Apply</span>
+            <kbd className="hidden md:inline-block font-mono text-[10px] px-1 py-0.5 rounded bg-white/15 text-white/90">
+              ⌘S
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={onSwitchToPdf}
-            className="flex items-center gap-1 px-2.5 py-1 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded font-medium cursor-pointer transition-colors"
-            title="Preview standard PDF layout"
+            className="h-8 inline-flex items-center gap-1.5 px-3 bg-white border border-black/[0.08] hover:bg-[#f4f4f5] text-[#171717] rounded-lg font-medium cursor-pointer transition-colors"
+            title="Switch to PDF preview and section tools"
           >
-            <Eye className="w-3.5 h-3.5 text-red-600" />
-            <span>PDF Preview</span>
+            <Eye className="w-4 h-4 text-[#dc2626]" strokeWidth={1.5} />
+            <span>PDF preview</span>
           </button>
         </div>
       </div>
 
       {/* Floating Selected Image Controls */}
       {selectedImg && (
-        <div className="bg-gray-900 text-white text-xs px-3 py-1.5 flex items-center justify-between gap-3 shadow-md sticky top-28 z-40">
-          <span className="font-semibold text-gray-200">Selected Image:</span>
-          <div className="flex items-center gap-2">
-            <span className="text-gray-400">Width:</span>
+        <div className="bg-[#171717] text-white text-xs px-4 py-2 flex flex-wrap items-center justify-between gap-3 sticky top-28 z-40 border-b border-white/10">
+          <span className="font-medium text-white/90">Selected image</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-white/50 mr-1 font-mono text-[11px]">Width:</span>
+            {['25%', '50%', '75%', '100%'].map((pct) => (
+              <button
+                key={pct}
+                type="button"
+                onClick={() => handleResizeImage(pct)}
+                className="px-2 py-1 bg-white/10 hover:bg-white/20 rounded-md font-mono text-[11px] tabular-nums cursor-pointer transition-colors"
+              >
+                {pct}
+              </button>
+            ))}
+            <div className="h-3.5 w-px bg-white/15 mx-1" />
             <button
-              onClick={() => handleResizeImage('25%')}
-              className="px-2 py-0.5 bg-gray-800 hover:bg-gray-700 rounded"
-            >
-              25%
-            </button>
-            <button
-              onClick={() => handleResizeImage('50%')}
-              className="px-2 py-0.5 bg-gray-800 hover:bg-gray-700 rounded"
-            >
-              50%
-            </button>
-            <button
-              onClick={() => handleResizeImage('75%')}
-              className="px-2 py-0.5 bg-gray-800 hover:bg-gray-700 rounded"
-            >
-              75%
-            </button>
-            <button
-              onClick={() => handleResizeImage('100%')}
-              className="px-2 py-0.5 bg-gray-800 hover:bg-gray-700 rounded"
-            >
-              100%
-            </button>
-            <button
+              type="button"
               onClick={() => replaceImgInputRef.current?.click()}
-              className="px-2 py-0.5 bg-blue-600 hover:bg-blue-700 rounded font-medium ml-2"
+              className="px-2.5 py-1 bg-white text-[#171717] hover:bg-white/90 rounded-md font-medium cursor-pointer transition-colors"
             >
               Replace
             </button>
             <button
+              type="button"
               onClick={handleDeleteImage}
-              className="px-2 py-0.5 bg-red-600 hover:bg-red-700 rounded font-medium flex items-center gap-1"
+              className="px-2.5 py-1 bg-[#dc2626] hover:bg-[#b91c1c] rounded-md font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Delete</span>
             </button>
           </div>
@@ -526,16 +525,15 @@ export default function WordDocumentEditor({
         </div>
       )}
 
-      {/* 2. Document Page Canvas (A4 Sheet Simulation) */}
-      <div className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start bg-gray-100">
+      {/* 2. Document Page Canvas (A4 Paper Simulation) */}
+      <div className="flex-1 overflow-auto p-5 sm:p-10 flex justify-center items-start">
         <div
           ref={editorRef}
           contentEditable={true}
           suppressContentEditableWarning={true}
           onInput={handleEditorInput}
           onClick={handleEditorClick}
-          className="w-full max-w-[820px] min-h-[1120px] bg-white border border-gray-300 shadow-xl rounded-sm p-10 sm:p-14 text-gray-900 leading-relaxed outline-none focus:ring-1 focus:ring-red-400 font-sans transition-shadow"
-          style={{ fontFamily: 'Calibri, Arial, sans-serif' }}
+          className="w-full max-w-[820px] min-h-[1120px] bg-white border border-black/[0.08] shadow-paper rounded-[4px] p-10 sm:p-14 text-[#171717] leading-relaxed outline-none focus:ring-1 focus:ring-[#dc2626]/40 transition-shadow"
         />
       </div>
     </div>

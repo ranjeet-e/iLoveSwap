@@ -34,16 +34,16 @@ export default function DocumentTabs({
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-3 mb-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 mb-2.5 border-b border-gray-100 text-xs">
-        <div className="flex items-center gap-2 text-gray-700">
-          <Layers className="w-4 h-4 text-gray-500" />
-          <span className="font-semibold">
-            {documents.length} {documents.length === 1 ? 'Document' : 'Documents'} Loaded
+    <div className="bg-white border border-black/[0.08] rounded-xl p-3 mb-4 shadow-tactile">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 mb-2.5 border-b border-black/[0.06] text-xs">
+        <div className="flex items-center gap-2 text-[#525252]">
+          <Layers className="w-4 h-4 text-[#737373]" strokeWidth={1.5} />
+          <span className="font-medium text-[#171717] tabular-nums">
+            {documents.length} {documents.length === 1 ? 'document' : 'documents'} loaded
           </span>
-          <span className="text-gray-400">|</span>
-          <span className="text-gray-500">
-            Click a document tab to view and edit
+          <span className="text-black/15">•</span>
+          <span className="text-[#737373]">
+            Select a tab to edit
           </span>
         </div>
 
@@ -53,10 +53,10 @@ export default function DocumentTabs({
               onClick={onApplyFixedToAll}
               disabled={isLoading}
               type="button"
-              className="flex items-center gap-1 px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-medium rounded transition-colors text-xs"
+              className="h-8 inline-flex items-center gap-1.5 px-3 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-medium rounded-lg transition-colors text-xs cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Apply Defaults to All</span>
+              <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Apply defaults to all</span>
             </button>
           )}
 
@@ -64,10 +64,10 @@ export default function DocumentTabs({
             onClick={() => fileInputRef.current?.click()}
             disabled={isLoading}
             type="button"
-            className="flex items-center gap-1 px-2.5 py-1 border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded transition-colors text-xs"
+            className="h-8 inline-flex items-center gap-1.5 px-3 bg-white border border-black/[0.08] hover:bg-[#f4f4f5] text-[#171717] font-medium rounded-lg transition-colors text-xs cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-gray-500" />
-            <span>Add Document</span>
+            <Plus className="w-3.5 h-3.5 text-[#525252]" strokeWidth={1.5} />
+            <span>Add document</span>
           </button>
           <input
             ref={fileInputRef}
@@ -80,8 +80,8 @@ export default function DocumentTabs({
         </div>
       </div>
 
-      {/* Document Chips / Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+      {/* Document Chips / Tabs (Cuttle-inspired subtle rose active surface) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs">
         {documents.map((doc, idx) => {
           const isActive = idx === activeDocIndex;
           const isModified = doc.sections?.personalTags?.some(
@@ -93,22 +93,28 @@ export default function DocumentTabs({
             <div
               key={doc.id || idx}
               onClick={() => onSelectDoc(idx)}
-              className={`group flex items-center gap-2 px-3 py-1.5 rounded border cursor-pointer select-none transition-colors shrink-0 ${
+              className={`group h-8 flex items-center gap-2 px-2.5 rounded-lg border cursor-pointer select-none transition-colors shrink-0 ${
                 isActive
-                  ? 'bg-white border-gray-900 text-gray-950 font-semibold'
-                  : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-[#fff1f2] border-[#fecdd3] text-[#171717] font-medium'
+                  : 'bg-[#fafafa] border-black/[0.08] text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
               }`}
             >
-              <span className="text-[10px] uppercase font-mono px-1 py-0.5 rounded bg-gray-100 border border-gray-200 text-gray-600 font-medium">
+              <span
+                className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] font-medium ${
+                  isActive
+                    ? 'bg-[#dc2626] text-white'
+                    : 'bg-white border border-black/[0.08] text-[#525252]'
+                }`}
+              >
                 {isDocx ? 'DOCX' : 'PDF'}
               </span>
 
-              <span className="truncate max-w-[150px]" title={doc.fileName}>
+              <span className="truncate max-w-[160px]" title={doc.fileName}>
                 {doc.fileName}
               </span>
 
               {isModified && (
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" title="Modified" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#dc2626] shrink-0" title="Modified" />
               )}
 
               <button
@@ -117,10 +123,10 @@ export default function DocumentTabs({
                   e.stopPropagation();
                   onRemoveDoc(idx);
                 }}
-                className="text-gray-400 hover:text-red-600 p-0.5 rounded transition-colors"
+                className="text-[#737373] hover:text-[#dc2626] p-0.5 rounded transition-colors cursor-pointer"
                 title="Remove document"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
           );

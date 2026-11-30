@@ -714,7 +714,7 @@ export default function App() {
   }, [pdfBuffer, sections, customReplacements, activeDocIndex]);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen bg-[#fafafa] text-[#171717] flex flex-col selection:bg-[#dc2626] selection:text-white">
       {/* Top Navbar */}
       <Navbar
         onReset={handleReset}
@@ -752,69 +752,69 @@ export default function App() {
             />
 
             {/* Primary Document Mode Selector */}
-            <div className="flex items-center justify-between mb-4 border-b border-gray-200 pb-3 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between mb-4 border-b border-black/[0.08] pb-3 flex-wrap gap-2">
+              <div className="inline-flex items-center p-1 bg-white border border-black/[0.08] rounded-xl shadow-tactile gap-1">
                 <button
                   type="button"
                   onClick={() => setActiveViewMode('word')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-md font-semibold text-xs cursor-pointer transition-colors ${
+                  className={`h-8 flex items-center gap-2 px-3.5 rounded-lg font-medium text-xs cursor-pointer transition-colors ${
                     activeViewMode === 'word'
-                      ? 'bg-red-600 text-white shadow-xs'
-                      : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                      ? 'bg-[#fff1f2] text-[#dc2626] border border-[#fecdd3]'
+                      : 'text-[#525252] hover:text-[#171717] hover:bg-[#f4f4f5] border border-transparent'
                   }`}
                 >
-                  <FileText className="w-4 h-4" />
-                  <span>Word Mode (Docx Editor)</span>
+                  <FileText className="w-4 h-4" strokeWidth={1.5} />
+                  <span>Word Mode (.docx)</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveViewMode('pdf')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-md font-semibold text-xs cursor-pointer transition-colors ${
+                  className={`h-8 flex items-center gap-2 px-3.5 rounded-lg font-medium text-xs cursor-pointer transition-colors ${
                     activeViewMode === 'pdf'
-                      ? 'bg-red-600 text-white shadow-xs'
-                      : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                      ? 'bg-[#fff1f2] text-[#dc2626] border border-[#fecdd3]'
+                      : 'text-[#525252] hover:text-[#171717] hover:bg-[#f4f4f5] border border-transparent'
                   }`}
                 >
-                  <Eye className="w-4 h-4" />
+                  <Eye className="w-4 h-4" strokeWidth={1.5} />
                   <span>PDF Preview & Tools</span>
                 </button>
               </div>
 
               {activeViewMode === 'pdf' && (
-                <div className="flex items-center gap-2 text-xs font-semibold">
-                  <span className="text-gray-400 uppercase tracking-wider text-[11px] mr-1">Focus:</span>
+                <div className="flex items-center gap-1.5 text-xs font-medium">
+                  <span className="text-[#737373] mr-1">Focus:</span>
                   <button
                     type="button"
                     onClick={() => setEditorFocus('all')}
-                    className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
+                    className={`h-8 px-3 rounded-lg transition-colors cursor-pointer ${
                       editorFocus === 'all'
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'bg-[#171717] text-white'
+                        : 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
                     }`}
                   >
-                    All Tools
+                    All tools
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorFocus('sections')}
-                    className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
+                    className={`h-8 px-3 rounded-lg transition-colors cursor-pointer ${
                       editorFocus === 'sections'
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'bg-[#171717] text-white'
+                        : 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
                     }`}
                   >
-                    Sections & Content
+                    Sections
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditorFocus('metadata')}
-                    className={`px-3 py-1.5 rounded transition-colors cursor-pointer ${
+                    className={`h-8 px-3 rounded-lg transition-colors cursor-pointer ${
                       editorFocus === 'metadata'
-                        ? 'bg-gray-900 text-white'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'bg-[#171717] text-white'
+                        : 'text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717]'
                     }`}
                   >
-                    Metadata & Tags
+                    Metadata
                   </button>
                 </div>
               )}

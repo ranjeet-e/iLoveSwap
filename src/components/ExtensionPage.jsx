@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Puzzle, CheckCircle, ArrowLeft, Shield, Zap, Sparkles } from 'lucide-react';
+import { Download, Puzzle, CheckCircle, ArrowLeft, Shield, Zap, FileText } from 'lucide-react';
 import { downloadExtensionZip } from '../utils/extensionDownloader';
 
 export default function ExtensionPage({ onBackToHome }) {
@@ -21,28 +21,28 @@ export default function ExtensionPage({ onBackToHome }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6">
+    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
       <div className="mb-6">
         <button
           onClick={onBackToHome}
           type="button"
-          className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-900 font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs text-[#737373] hover:text-[#171717] font-medium transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to All Tools</span>
+          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>Back to editor</span>
         </button>
       </div>
 
-      {/* Main Extension Banner */}
-      <div className="bg-white border border-gray-200 rounded-lg p-8 sm:p-10 text-center mb-8">
-        <div className="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mx-auto mb-4">
-          <Puzzle className="w-6 h-6" />
+      {/* Main Extension Card on Dot-Grid */}
+      <div className="bg-dot-grid-subtle border border-black/[0.08] rounded-2xl p-8 sm:p-12 text-center mb-8 shadow-paper">
+        <div className="w-11 h-11 bg-[#fff1f2] border border-[#fecdd3] text-[#dc2626] rounded-xl flex items-center justify-center mx-auto mb-5">
+          <Puzzle className="w-5 h-5" strokeWidth={1.5} />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-medium text-[#171717] tracking-[-0.02em]">
           iLoveSwap for Google Chrome
         </h1>
-        <p className="mt-2 text-sm text-gray-600 max-w-xl mx-auto">
+        <p className="mt-2.5 text-sm text-[#525252] max-w-lg mx-auto leading-relaxed">
           Process PDFs and Word documents directly inside your browser. Works completely offline with zero data uploads.
         </p>
 
@@ -51,95 +51,106 @@ export default function ExtensionPage({ onBackToHome }) {
             onClick={handleDownload}
             disabled={isDownloading}
             type="button"
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold text-sm rounded shadow-sm transition-colors cursor-pointer w-full sm:w-auto"
+            className="h-11 inline-flex items-center justify-center gap-2 px-6 bg-[#dc2626] hover:bg-[#b91c1c] active:scale-[0.98] text-white font-medium text-sm rounded-[10px] transition-[background-color,transform] duration-150 ease-craft cursor-pointer w-full sm:w-auto"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4" strokeWidth={1.5} />
             <span>
               {isDownloading
-                ? 'Packaging Extension...'
+                ? 'Packaging extension...'
                 : downloadSuccess
-                ? 'Extension Downloaded!'
-                : 'Download Extension (.zip)'}
+                ? 'Extension downloaded'
+                : 'Download extension (.zip)'}
             </span>
           </button>
         </div>
 
         {downloadSuccess && (
-          <p className="mt-3 text-xs text-emerald-600 font-medium flex items-center justify-center gap-1">
-            <CheckCircle className="w-3.5 h-3.5" />
-            <span>ZIP downloaded. Follow the 3 steps below to load it into Chrome.</span>
+          <p className="mt-4 text-xs text-[#16a34a] font-medium inline-flex items-center justify-center gap-1.5">
+            <CheckCircle className="w-4 h-4" strokeWidth={1.5} />
+            <span>ZIP downloaded. Follow the three steps below to load it into Chrome.</span>
           </p>
         )}
       </div>
 
-      {/* 3 Step Setup Guide */}
+      {/* 3-Step Setup Guide (Cuttle-inspired numbered pill badges) */}
       <div className="mb-10">
-        <h2 className="text-base font-bold text-gray-900 mb-4 text-center sm:text-left">
-          How to install the extension in 3 steps
+        <h2 className="text-sm font-medium text-[#171717] mb-4">
+          Install in 3 steps
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="w-7 h-7 rounded bg-gray-900 text-white font-bold text-xs flex items-center justify-center mb-3">
-              1
+          {[
+            {
+              step: '1',
+              title: 'Extract the ZIP',
+              desc: (
+                <>
+                  Download <code className="bg-[#f4f4f5] px-1.5 py-0.5 rounded text-[11px] font-mono text-[#171717]">iLoveSwap-Chrome-Extension.zip</code> and unzip it to a local folder.
+                </>
+              ),
+            },
+            {
+              step: '2',
+              title: 'Open Extensions',
+              desc: (
+                <>
+                  Navigate to <code className="bg-[#f4f4f5] px-1.5 py-0.5 rounded text-[11px] font-mono text-[#171717]">chrome://extensions</code> and enable Developer mode in the top-right corner.
+                </>
+              ),
+            },
+            {
+              step: '3',
+              title: 'Load unpacked',
+              desc: (
+                <>
+                  Click Load unpacked in the top-left corner and select the extracted folder.
+                </>
+              ),
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="bg-white border border-black/[0.08] rounded-xl p-5 shadow-tactile"
+            >
+              <div className="inline-flex items-center gap-2 mb-3">
+                <span className="w-5 h-5 rounded-full bg-[#dc2626] text-white font-mono text-[11px] font-medium inline-flex items-center justify-center">
+                  {item.step}
+                </span>
+                <h3 className="text-sm font-medium text-[#171717]">
+                  {item.title}
+                </h3>
+              </div>
+              <p className="text-xs text-[#525252] leading-relaxed">
+                {item.desc}
+              </p>
             </div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-1">
-              Extract the ZIP
-            </h3>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Click the button above to download <code className="bg-gray-100 px-1 py-0.5 rounded text-[11px] font-mono">iLoveSwap-Chrome-Extension.zip</code> and unzip it to a folder on your computer.
-            </p>
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="w-7 h-7 rounded bg-gray-900 text-white font-bold text-xs flex items-center justify-center mb-3">
-              2
-            </div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-1">
-              Open Extensions
-            </h3>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              In Google Chrome, navigate to <code className="bg-gray-100 px-1 py-0.5 rounded text-[11px] font-mono">chrome://extensions</code> and turn <b>ON</b> the <b>Developer mode</b> switch in the top-right corner.
-            </p>
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="w-7 h-7 rounded bg-gray-900 text-white font-bold text-xs flex items-center justify-center mb-3">
-              3
-            </div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-1">
-              Click Load Unpacked
-            </h3>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              Click the <b>Load unpacked</b> button in the top-left corner and select the extracted folder. The iLoveSwap icon is now ready in your toolbar!
-            </p>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Feature Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-gray-200 pt-6 text-xs text-gray-600">
+      {/* Quiet Feature Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-black/[0.08] pt-6 text-xs text-[#525252]">
         <div className="flex items-start gap-2.5">
-          <Shield className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+          <Shield className="w-4 h-4 text-[#525252] shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
-            <p className="font-semibold text-gray-900">100% Private & Local</p>
-            <p className="text-gray-500 mt-0.5">Operates entirely in-browser. Zero server uploads.</p>
+            <p className="font-medium text-[#171717]">Private and local</p>
+            <p className="text-[#737373] mt-0.5">Operates in browser memory with zero server uploads.</p>
           </div>
         </div>
 
         <div className="flex items-start gap-2.5">
-          <Zap className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+          <Zap className="w-4 h-4 text-[#525252] shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
-            <p className="font-semibold text-gray-900">Instant Access</p>
-            <p className="text-gray-500 mt-0.5">Click the extension icon anytime to bifurcate or edit.</p>
+            <p className="font-medium text-[#171717]">Instant access</p>
+            <p className="text-[#737373] mt-0.5">Open the extension from your toolbar anytime.</p>
           </div>
         </div>
 
         <div className="flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-gray-900 shrink-0 mt-0.5" />
+          <FileText className="w-4 h-4 text-[#525252] shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
-            <p className="font-semibold text-gray-900">Dual PDF & Word</p>
-            <p className="text-gray-500 mt-0.5">Compatible with both PDF and Word (.docx) files.</p>
+            <p className="font-medium text-[#171717]">PDF and Word</p>
+            <p className="text-[#737373] mt-0.5">Supports both PDF and .docx workflows.</p>
           </div>
         </div>
       </div>
