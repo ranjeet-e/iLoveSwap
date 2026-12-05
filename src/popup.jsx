@@ -73,9 +73,6 @@ function PopupApp() {
           <span className="text-base font-black tracking-tight text-gray-900">
             iLove<span className="text-red-600">Swap</span>
           </span>
-          <span className="text-[10px] text-gray-500 font-normal">
-            by ranjeet epili
-          </span>
         </div>
 
         <button

@@ -26,7 +26,7 @@ export default function PdfViewer({
 }) {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
-  const [scale, setScale] = useState(1.15);
+  const [scale, setScale] = useState(1.0);
   const [isRendering, setIsRendering] = useState(false);
   const [viewportDims, setViewportDims] = useState({ width: 595, height: 842 });
   const [pdfDoc, setPdfDoc] = useState(null);

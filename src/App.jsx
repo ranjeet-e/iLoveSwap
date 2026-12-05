@@ -184,6 +184,7 @@ export default function App() {
       setDocuments(newDocs);
       setActiveDocIndex(0);
       setCurrentPage(1);
+      setActiveViewMode(newDocs[0]?.docType === 'docx' ? 'word' : 'pdf');
       setCurrentTab('editor');
     } catch (err) {
       console.error('Error parsing uploaded documents:', err);
@@ -744,7 +745,10 @@ export default function App() {
             <DocumentTabs
               documents={documents}
               activeDocIndex={activeDocIndex}
-              onSelectDoc={setActiveDocIndex}
+              onSelectDoc={(idx) => {
+                setActiveDocIndex(idx);
+                setActiveViewMode(documents[idx]?.docType === 'docx' ? 'word' : 'pdf');
+              }}
               onRemoveDoc={handleRemoveDoc}
               onAddFiles={handleAddFiles}
               onApplyFixedToAll={handleApplyFixedToAll}

@@ -22,9 +22,6 @@ export default function Navbar({
             <span className="text-[18px] font-semibold tracking-[-0.02em] text-[#171717] group-hover:text-black transition-colors">
               iLove<span className="text-[#dc2626]">Swap</span>
             </span>
-            <span className="text-xs text-[#737373] font-normal">
-              by ranjeet epili
-            </span>
           </div>
         </div>
 

@@ -8,9 +8,6 @@ export default function Footer() {
           <span className="font-semibold text-[#171717] tracking-[-0.015em] text-sm">
             iLove<span className="text-[#dc2626]">Swap</span>
           </span>
-          <span className="text-[#737373] font-normal text-xs">
-            by ranjeet epili
-          </span>
         </div>
 
         <div className="text-xs text-[#737373]">
